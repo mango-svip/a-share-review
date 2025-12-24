@@ -1,0 +1,45 @@
+version: 0.0.1
+type: plugin
+author: cc
+name: a-share-review
+label:
+  en_US: a-share-review
+  ja_JP: a-share-review
+  zh_Hans: a-share-review
+  pt_BR: a-share-review
+description:
+  en_US: A share index review
+  ja_JP: A share index review
+  zh_Hans: A share index review
+  pt_BR: A share index review
+icon: icon.svg
+icon_dark: icon-dark.svg
+resource:
+  memory: 268435456
+  permission:
+    tool:
+      enabled: true
+    model:
+      enabled: true
+      llm: true
+      text_embedding: false
+      rerank: false
+      tts: false
+      speech2text: false
+      moderation: false
+plugins:
+  agent_strategies:
+    - provider/a-share-review.yaml
+meta:
+  version: 0.0.1
+  arch:
+    - amd64
+    - arm64
+  runner:
+    language: python
+    version: "3.12"
+    entrypoint: main
+  minimum_dify_version: null
+created_at: 2025-12-24T18:55:01.240601+08:00
+privacy: PRIVACY.md
+verified: false

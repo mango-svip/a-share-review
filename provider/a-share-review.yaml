@@ -1,0 +1,17 @@
+identity:
+  author: cc
+  name: a-share-review
+  label:
+    en_US: "AShareReview"
+    zh_Hans: "AShareReview"
+    ja_JP: "AShareReview"
+  description:
+    en_US: "AShareReview"
+    zh_Hans: "AShareReview"
+    ja_JP: "AShareReview"
+  icon: icon.svg
+strategies:
+  - strategies/a-share-review.yaml
+extra:
+  python:
+    source: provider/a-share-review.py

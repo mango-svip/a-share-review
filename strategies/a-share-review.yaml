@@ -1,0 +1,38 @@
+identity:
+  name: a-share-review
+  author: cc
+  label:
+    en_US: "AShareReview"
+    zh_Hans: "AShareReview"
+    ja_JP: "AShareReview"
+description:
+  en_US: "AShareReview"
+  zh_Hans: "AShareReview"
+  ja_JP: "AShareReview"
+parameters:
+  - name: model
+    type: model-selector
+    scope: tool-call&llm
+    required: true
+    label:
+      en_US: Model
+      zh_Hans: 模型
+      pt_BR: Model
+      ja_JP: モデル
+  - name: tools
+    type: array[tools]
+    required: false
+    label:
+      en_US: Tools list
+      zh_Hans: 工具列表
+      pt_BR: Tools list
+      ja_JP: ツールリスト
+  - name: instruction
+    type: string
+    required: true
+    label:
+      en_US: Instruction
+      zh_Hans: 指令
+extra:
+  python:
+    source: strategies/a-share-review.py
