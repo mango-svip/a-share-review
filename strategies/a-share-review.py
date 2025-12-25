@@ -3,6 +3,7 @@ from copy import deepcopy
 from typing import Any
 
 from dify_plugin.entities.agent import AgentInvokeMessage
+from dify_plugin.entities.invoke_message import InvokeMessage
 from dify_plugin.entities.model.llm import LLMModelConfig, LLMResult
 from dify_plugin.entities.model.message import PromptMessage, UserPromptMessage, PromptMessageContentType, \
     SystemPromptMessage
@@ -66,6 +67,13 @@ class AShareReviewAgentStrategy(AgentStrategy):
                 )
         return prompt_messages
 
+    def create_text_message(self, text: str) -> AgentInvokeMessage:
+        return self.response_type(
+            type=InvokeMessage.MessageType.TEXT,
+            message=InvokeMessage.TextMessage(text=text),
+        )
+
+
     def _invoke(self, parameters: dict[str, Any]) -> Generator[AgentInvokeMessage, None, None]:
         fc_params = FunctionCallingParams(**parameters)
         model = fc_params.model
@@ -78,25 +86,25 @@ class AShareReviewAgentStrategy(AgentStrategy):
         history_prompt_messages.insert(0, self._system_prompt_message)
         
         # --- Step 1: Start & Fetch Spot Data ---
-        yield AgentInvokeMessage(content="🚀 **开始执行 A 股复盘任务**\n\n正在获取全市场实时行情数据，请稍候...\n")
+        yield self.create_text_message(text= "🚀 **开始执行 A 股复盘任务**\n\n正在获取全市场实时行情数据，请稍候...\n")
         
         spot_df = replay_a_share.fetch_a_share_spot()
         if spot_df.empty:
-            yield AgentInvokeMessage(content="❌ **错误**：获取行情数据为空，可能是非交易时间或网络问题。\n")
+            yield self.create_text_message(text="❌ **错误**：获取行情数据为空，可能是非交易时间或网络问题。\n")
             return
 
-        yield AgentInvokeMessage(content=f"✅ 行情获取完成，共获取 **{len(spot_df)}** 只标的。\n正在进行基础风控筛选与数据清洗...\n")
+        yield self.create_text_message(text=f"✅ 行情获取完成，共获取 **{len(spot_df)}** 只标的。\n正在进行基础风控筛选与数据清洗...\n")
 
         # --- Step 2: Filter & Risk Check ---
         filtered_df = replay_a_share.basic_filter(spot_df)
         candidate_df = replay_a_share.pre_select_candidates(filtered_df)
         
         # This step might take time due to historical data fetching for risk check
-        yield AgentInvokeMessage(content=f"✅ 初筛完成，剩余 **{len(candidate_df)}** 只活跃标的。\n正在拉取历史K线进行流动性与面值退市风险评估...\n")
+        yield self.create_text_message(text=f"✅ 初筛完成，剩余 **{len(candidate_df)}** 只活跃标的。\n正在拉取历史K线进行流动性与面值退市风险评估...\n")
         
         safe_df, all_risk_df = replay_a_share.apply_basic_risk_filter(candidate_df)
         
-        yield AgentInvokeMessage(content=f"✅ 风控评估完成，最终保留 **{len(safe_df)}** 只高潜标的。\n正在获取市场整体环境数据（指数、板块）...\n")
+        yield self.create_text_message(text=f"✅ 风控评估完成，最终保留 **{len(safe_df)}** 只高潜标的。\n正在获取市场整体环境数据（指数、板块）...\n")
 
         # --- Step 3: Context & Prompt ---
         index_list = replay_a_share.fetch_index_snapshot()
@@ -115,7 +123,7 @@ class AShareReviewAgentStrategy(AgentStrategy):
             "safe_df": safe_df
         }
 
-        yield AgentInvokeMessage(content="✅ 数据准备完毕，正在调用大模型进行深度复盘与资金风格分析...\n\n")
+        yield self.create_text_message(text="✅ 数据准备完毕，正在调用大模型进行深度复盘与资金风格分析...\n\n")
 
         # --- Step 4: LLM Call ---
         prompt_messages = self._organize_prompt_messages(
@@ -140,4 +148,4 @@ class AShareReviewAgentStrategy(AgentStrategy):
         except Exception as e:
             final_report = f"❌ **生成报告失败**\nAI 原始输出: {llm_output}\n错误详情: {e}"
 
-        yield AgentInvokeMessage(content=final_report)
+        yield self.create_text_message(text=final_report)
